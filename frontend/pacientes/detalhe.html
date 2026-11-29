@@ -53,7 +53,7 @@
           <tbody>
             {% for exame in exames %}
               <tr>
-                <td>{{ exame.data_exame|date:"d/m/Y H:i" }}</td>
+               <td>{{ exame.data_exame|date:"d/m/Y" }}</td>
                 <td>{{ exame.tipo_exame }}</td>
                 
                 {% if not is_medico %}

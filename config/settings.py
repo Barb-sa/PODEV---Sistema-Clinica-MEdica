@@ -130,4 +130,4 @@ MAILERS = {
     },
 }
 LOGIN_URL = '/login/'
-LOGIN_REDIRECT_URL = '/meus-exames/'
+LOGIN_REDIRECT_URL = '/meu-perfil/'

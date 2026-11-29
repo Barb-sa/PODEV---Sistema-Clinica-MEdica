@@ -46,17 +46,6 @@ def redirecionar_pos_login(request):
         return redirect('paciente_perfil')
     return redirect('/admin/')
 
-@login_required
-def paciente_perfil(request):
-    paciente = get_object_or_404(Paciente, usuario=request.user)
-    exames = Exame.objects.filter(paciente=paciente).order_by('-data_exame')
-    return render(request, 'pacientes/detalhe.html', {
-        'paciente': paciente,
-        'exames': exames,
-        'is_medico': False,
-        'is_secretario': False,
-        'is_paciente': True,
-    })
 
 @login_required
 def listar_pacientes(request):
@@ -147,4 +136,17 @@ def novo_exame(request, paciente_id):
     return render(request, 'medico/novo-exame.html', {
         'medico': medico,
         'paciente': paciente,
+    })
+
+@login_required
+def paciente_perfil(request):
+    paciente = get_object_or_404(Paciente, usuario=request.user)
+    exames = Exame.objects.filter(paciente=paciente).order_by('-data_exame')
+
+    return render(request, 'pacientes/detalhe.html', {
+        'paciente': paciente,
+        'exames': exames,
+        'is_paciente': True,
+        'is_medico': False,
+        'is_secretario': False,
     })

@@ -24,6 +24,9 @@ urlpatterns = [
 
     # Portal de Exames do Paciente
     path('meus-exames/', views.listar_exames_paciente, name='meus_exames'),
+    # Portal de Exames e Perfil do Paciente
+    path('meus-exames/', views.listar_exames_paciente, name='meus_exames'),
+    path('meu-perfil/', views.paciente_perfil, name='paciente_perfil'),
 ]
 
 # Para ter acesso ao pdf gerado.
