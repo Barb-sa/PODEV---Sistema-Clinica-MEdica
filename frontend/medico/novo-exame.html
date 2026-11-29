@@ -1,12 +1,13 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CB Clinical | Novo exame</title>
-  <link rel="stylesheet" href="../css/global.css" />
-  <link rel="stylesheet" href="../css/sidebar.css" />
-  <link rel="stylesheet" href="../css/novo-exame.css" />
+  <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/sidebar.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/novo-exame.css' %}" />
 </head>
 <body>
   <div class="app">
@@ -14,17 +15,17 @@
 
     <main class="main novo-exame" id="conteudo">
       <header class="novo-exame__topo">
-        <p class="badge" id="paciente-nome">Paciente</p>
+        <p class="badge" id="paciente-nome">{{ paciente.nome }}</p>
         <h1 class="novo-exame__titulo">Novo Exame</h1>
       </header>
 
-      <form class="novo-exame__form" id="form-exame" novalidate>
+      <form class="novo-exame__form" id="form-exame" method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
         <!-- 1) Só esta parte aparece no início -->
         <div class="field campo-exame">
           <label for="tipo-exame">Exames</label>
           <select id="tipo-exame" name="tipo_exame" required aria-controls="parte-exame">
             <option value="">Escolha um exame</option>
-            <!-- as opções são criadas pelo novo-exame.js -->
           </select>
           <p class="erro" id="erro-tipo" role="alert"></p>
         </div>
@@ -39,7 +40,7 @@
           <div class="field field--arquivos">
             <span class="rotulo">Inserir imagens</span>
 
-            <input type="file" id="arquivos" class="visualmente-oculto" multiple
+            <input type="file" id="arquivos" name="arquivos" class="visualmente-oculto" multiple
                    accept="image/jpeg,image/png,application/pdf,video/mp4,video/quicktime,video/webm,.jpg,.jpeg,.png,.pdf,.mp4,.mov,.webm" />
             <label class="dropzone" id="dropzone" for="arquivos">
               <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -62,19 +63,9 @@
           <p class="erro erro--centro" id="erro-envio" role="alert"></p>
         </div>
       </form>
-
-      <!-- Mensagem de sucesso (aparece no lugar do formulário) -->
-      <section class="sucesso" id="sucesso" tabindex="-1" hidden>
-        <p>Exame enviado com sucesso.</p>
-        <div class="sucesso__acoes">
-          <a class="primario" id="link-voltar" href="../pacientes/lista.html">Voltar ao paciente</a>
-          <a class="secundario" id="link-outro" href="novo-exame.html">Inserir outro exame</a>
-        </div>
-      </section>
     </main>
   </div>
 
-  <!-- precisa ser module (usa import). Abra pelo Live Server, não com duplo clique. -->
-  <script type="module" src="novo-exame.js"></script>
+  <script type="module" src="{% static 'medico/novo-exame.js' %}"></script>
 </body>
 </html>

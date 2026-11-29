@@ -1,25 +1,89 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CB Clinical | Paciente</title>
-  <link rel="stylesheet" href="../css/global.css" />
-  <link rel="stylesheet" href="../css/sidebar.css" />
-  <link rel="stylesheet" href="../css/secretario_paciente.css" />
-  <link rel="stylesheet" href="../css/detalhe.css" />
+  <title>CB Clinical | {{ paciente.nome }}</title>
+  <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/sidebar.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/secretario_paciente.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/detalhe.css' %}" />
 </head>
 <body>
   <div class="app">
-    <!-- o perfil vem do login; o menu e o item ativo são montados pelo sidebar.js -->
-    <aside class="sidebar" id="sidebar" data-ativo="paciente"></aside>
+    <aside class="sidebar" id="sidebar" data-ativo="{% if is_paciente %}perfil{% else %}paciente{% endif %}"></aside>
 
     <main class="main detalhe" id="detalhe">
-      <p class="vazio">Carregando...</p>
+      <header class="detalhe__topo">
+        <div class="detalhe__info">
+          <h1 class="detalhe__nome">{{ paciente.nome }}</h1>
+
+          <p>
+            <strong>Idade:</strong> {{ paciente.idade|default:"-" }}
+            {% if is_secretario %}
+              &nbsp;&nbsp;&nbsp;&nbsp;<strong>CPF:</strong> {{ paciente.cpf }}
+            {% endif %}
+          </p>
+          <p><strong>Celular :</strong> {{ paciente.telefone }}</p>
+          <p><strong>E-Mail :</strong> {{ paciente.email }}</p>
+        </div>
+
+        {% if is_medico %}
+          <div class="detalhe__acoes">
+            <a href="{% url 'novo_exame' paciente.id %}" class="btn-novo-exame">Inserir Novo Exame</a>
+          </div>
+        {% endif %}
+      </header>
+
+      <section class="detalhe__tabela-card">
+        <table class="exames-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Exame</th>
+              {% if not is_medico %}
+                <th>Médico Responsável</th>
+              {% endif %}
+              {% if not is_secretario %}
+                <th>Laudo</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for exame in exames %}
+              <tr>
+                <td>{{ exame.data_exame|date:"d/m/Y H:i" }}</td>
+                <td>{{ exame.tipo_exame }}</td>
+                
+                {% if not is_medico %}
+                  <td>{{ exame.medico.nome }}</td>
+                {% endif %}
+
+                {% if not is_secretario %}
+                  <td>
+                    {% if exame.arquivo %}
+                      <a href="{{ exame.arquivo.url }}" target="_blank" class="link-laudo">Clique Aqui</a>
+                    {% else %}
+                      <span>Pendente</span>
+                    {% endif %}
+                  </td>
+                {% endif %}
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="vazio">Nenhum exame registrado para este paciente.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
     </main>
   </div>
 
-  <!-- precisa ser module (usa import). Abra pelo Live Server, não com duplo clique. -->
-  <script type="module" src="detalhe.js"></script>
+  <script type="module">
+    import { montarSidebar } from "{% static 'js/sidebar.js' %}";
+    montarSidebar();
+  </script>
 </body>
 </html>

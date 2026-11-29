@@ -1,12 +1,13 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CB Clinical | Pacientes</title>
-  <link rel="stylesheet" href="../css/global.css">
-  <link rel="stylesheet" href="../css/sidebar.css" />
-  <link rel="stylesheet" href="../css/secretario_paciente.css" />
+  <link rel="stylesheet" href="{% static 'css/global.css' %}">
+  <link rel="stylesheet" href="{% static 'css/sidebar.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/secretario_paciente.css' %}" />
 </head>
 <body>
   <div class="app">
@@ -15,8 +16,8 @@
     <main class="main pacientes">
       <h1 class="sr-only" style="position:absolute;left:-9999px">Pacientes</h1>
 
-      <form class="search" role="search" id="search-form">
-        <input type="search" id="search" placeholder="Buscar paciente" aria-label="Buscar paciente" autocomplete="off" />
+      <form class="search" role="search" id="search-form" method="get">
+        <input type="search" id="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar paciente" aria-label="Buscar paciente" autocomplete="off" />
         <button type="button" class="icon-btn" id="sort-btn" aria-label="Ordenar: mais recentes primeiro" aria-pressed="false" title="Inverter ordem por data">
           <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
             <line x1="4" y1="10" x2="15" y2="10" /><circle cx="19" cy="10" r="3" /><line x1="23" y1="10" x2="28" y2="10" />
@@ -30,15 +31,24 @@
         </button>
       </form>
 
-      <ul class="patient-list" id="patient-list"></ul>
+      <ul class="patient-list" id="patient-list">
+        {% for p in pacientes %}
+          <li>
+            <a href="{% url 'detalhe_paciente' p.id %}" class="patient-card">
+              <span class="patient-card__name">{{ p.nome }}</span>
+              <span class="patient-card__date">{{ p.data_nascimento|date:"d/m/Y" }}</span>
+            </a>
+          </li>
+        {% empty %}
+          <p class="vazio">Nenhum paciente encontrado.</p>
+        {% endfor %}
+      </ul>
     </main>
   </div>
 
-<script type="module">
-    import "../js/perfil-teste.js";   // TEMPORÁRIO: apagar quando o login estiver ligado
-    import { montarSidebar } from "../js/sidebar.js";
+  <script type="module">
+    import { montarSidebar } from "{% static 'js/sidebar.js' %}";
     montarSidebar();
   </script>
-  <script src="lista.js"></script>
 </body>
 </html>

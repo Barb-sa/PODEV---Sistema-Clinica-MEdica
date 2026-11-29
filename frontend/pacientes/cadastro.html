@@ -1,11 +1,12 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CB Clinical | Secretário - Cadastro</title>
-  <link rel="stylesheet" href="../css/global.css" />
-  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/sidebar.css' %}" />
 </head>
 <body>
   <div class="app">
@@ -16,7 +17,12 @@
         <h1 class="badge">Cadastro</h1>
       </header>
 
-      <form class="form" id="cadastro-form" novalidate>
+      {% if erro %}
+        <p style="color: #b91c1c; margin-bottom: 1rem;">{{ erro }}</p>
+      {% endif %}
+
+      <form class="form" id="cadastro-form" method="post" novalidate>
+        {% csrf_token %}
         <div class="form__grid">
           <div class="form__col">
             <div class="field">
@@ -51,9 +57,9 @@
   </div>
 
   <script type="module">
-    import { montarSidebar } from "../js/sidebar.js";
+    import { montarSidebar } from "{% static 'js/sidebar.js' %}";
     montarSidebar();
   </script>
-  <script src="cadastro.js"></script>
+  <script src="{% static 'pacientes/cadastro.js' %}"></script>
 </body>
 </html>
