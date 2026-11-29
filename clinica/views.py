@@ -1,9 +1,6 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from clinica.models import Exame, Paciente
-from clinica.models import Exame, Medico
-from django.shortcuts import redirect, get_object_or_404
-from .models import Medico, Secretaria, Paciente
+from .models import Medico, Secretaria, Paciente, Exame
 
 
 @login_required
@@ -11,30 +8,32 @@ def listar_exames_medico(request):
     try:
         # 1. Encontra o Médico associado à conta de User que fez login
         medico_logado = Medico.objects.get(usuario=request.user)
-        
+
         # 2. Busca TODOS os exames dos pacientes associados a este médico
         exames = Exame.objects.filter(medico=medico_logado)
-        
+
     except Medico.DoesNotExist:
         # Se o utilizador logado não for um médico registado
         exames = Exame.objects.none()
 
     return exames
 
+
 @login_required
 def listar_exames_paciente(request):
     try:
         # 1. Encontra o Paciente que está associado à conta de User que fez login
         paciente_logado = Paciente.objects.get(usuario=request.user)
-        
+
         # 2. Busca APENAS os exames pertencentes a este paciente (Isolamento total)
         exames = Exame.objects.filter(paciente=paciente_logado)
-        
+
     except Paciente.DoesNotExist:
         # Se por acaso o utilizador logado não tiver um perfil de paciente associado
         exames = Exame.objects.none()
 
     return exames
+
 
 @login_required
 def redirecionar_pos_login(request):
@@ -62,7 +61,9 @@ def listar_pacientes(request):
         'pacientes': pacientes,
         'is_medico': is_medico,
         'is_secretario': is_secretario,
+        'is_paciente': False,
     })
+
 
 @login_required
 def detalhe_paciente(request, paciente_id):
@@ -87,6 +88,7 @@ def detalhe_paciente(request, paciente_id):
         'is_secretario': is_secretario,
         'is_paciente': False,
     })
+
 
 @login_required
 def cadastrar_paciente(request):
@@ -114,6 +116,7 @@ def cadastrar_paciente(request):
 
     return render(request, 'pacientes/cadastro.html')
 
+
 @login_required
 def novo_exame(request, paciente_id):
     medico = get_object_or_404(Medico, usuario=request.user)
@@ -136,7 +139,11 @@ def novo_exame(request, paciente_id):
     return render(request, 'medico/novo-exame.html', {
         'medico': medico,
         'paciente': paciente,
+        'is_medico': True,
+        'is_secretario': False,
+        'is_paciente': False,
     })
+
 
 @login_required
 def paciente_perfil(request):

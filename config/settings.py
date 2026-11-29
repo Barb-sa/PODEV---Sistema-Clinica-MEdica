@@ -130,4 +130,4 @@ MAILERS = {
     },
 }
 LOGIN_URL = '/login/'
-LOGIN_REDIRECT_URL = '/meu-perfil/'
+LOGIN_REDIRECT_URL = '/redirecionar/'
