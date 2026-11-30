@@ -1,3 +1,4 @@
+# Controla o fluxo das telas, verifica o perfil do usuário logado, aplica permissões/isolamento de dados e envia os dados para os templates.
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Medico, Secretaria, Paciente, Exame
@@ -6,6 +7,7 @@ from django.utils import timezone
 
 @login_required
 def listar_exames_medico(request):
+    # Busca os exames ligados ao médico autenticado (ou retorna vazio se não for médico)
     try:
         # 1. Encontra o Médico associado à conta de User que fez login
         medico_logado = Medico.objects.get(usuario=request.user)
@@ -22,6 +24,7 @@ def listar_exames_medico(request):
 
 @login_required
 def listar_exames_paciente(request):
+    # Busca apenas os exames do paciente autenticado para isolar os dados pessoais
     try:
         # 1. Encontra o Paciente que está associado à conta de User que fez login
         paciente_logado = Paciente.objects.get(usuario=request.user)
@@ -38,6 +41,7 @@ def listar_exames_paciente(request):
 
 @login_required
 def redirecionar_pos_login(request):
+    # Direciona o usuário para a tela certa de acordo com o perfil (médico, secretária, paciente ou admin)
     if Medico.objects.filter(usuario=request.user).exists():
         return redirect('listar_pacientes')
     elif Secretaria.objects.filter(usuario=request.user).exists():
@@ -49,6 +53,7 @@ def redirecionar_pos_login(request):
 
 @login_required
 def listar_pacientes(request):
+    # Lista os pacientes com filtro de busca para médico ou secretária e bloqueia outros perfis
     is_medico = Medico.objects.filter(usuario=request.user).exists()
     is_secretario = Secretaria.objects.filter(usuario=request.user).exists()
 
@@ -68,6 +73,7 @@ def listar_pacientes(request):
 
 @login_required
 def detalhe_paciente(request, paciente_id):
+    # Exibe os dados do paciente e filtra exames conforme o perfil (médico vê os seus; secretária não vê exames)
     is_medico = Medico.objects.filter(usuario=request.user).exists()
     is_secretario = Secretaria.objects.filter(usuario=request.user).exists()
 
@@ -93,6 +99,7 @@ def detalhe_paciente(request, paciente_id):
 
 @login_required
 def cadastrar_paciente(request):
+    # Permite que a secretária cadastre novos pacientes (disparando a criação do login no model)
     if not Secretaria.objects.filter(usuario=request.user).exists():
         return redirect('redirecionar')
 
@@ -120,6 +127,7 @@ def cadastrar_paciente(request):
 
 @login_required
 def novo_exame(request, paciente_id):
+    # Registra um novo exame com arquivo e texto de laudo (gerando o PDF quando há texto)
     medico = get_object_or_404(Medico, usuario=request.user)
     paciente = get_object_or_404(Paciente, id=paciente_id)
 
@@ -149,6 +157,7 @@ def novo_exame(request, paciente_id):
 
 @login_required
 def paciente_perfil(request):
+    # Carrega o perfil e os exames do próprio paciente autenticado
     paciente = get_object_or_404(Paciente, usuario=request.user)
     exames = Exame.objects.filter(paciente=paciente).order_by('-data_exame')
 

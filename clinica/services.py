@@ -1,3 +1,4 @@
+# Gera o PDF do laudo médico com ReportLab e reúne classes conceituais de domínio (usuários, perfis, exame e laudo).
 import os
 from io import BytesIO
 from django.core.files.base import ContentFile
@@ -8,7 +9,8 @@ from reportlab.lib import colors
 from datetime import date
 
 
-def gerar_laudos_pdf(exame): 
+def gerar_laudos_pdf(exame):
+    # Monta o PDF do laudo em memória com ReportLab e salva o arquivo no campo pdf_laudo do exame
     
     # criar um buffer para armazenar o PDF na memória ram
     buffer = BytesIO()
@@ -130,7 +132,7 @@ def gerar_laudos_pdf(exame):
     buffer.close()
 
 
-
+# Classe base conceitual para autenticação e recuperação de senha
 class Usuario: 
     def __init__(self, id_usuario: int, login: str, senha: str, tipo_perfil: str):
         self.id_usuario = id_usuario
@@ -145,6 +147,7 @@ class Usuario:
         return f"Link para recuperação de senha enviado para o e-mail associado ao usuário {self.login}."
 
 
+# Perfil conceitual de secretário para cadastro e alteração de dados de pacientes
 class Secretario(Usuario):
     def __init__(self, id_usuario: int, login: str, senha: str, tipo_perfil: str, nome: str):
         super().__init__(id_usuario, login, senha, tipo_perfil)
@@ -165,7 +168,7 @@ class Secretario(Usuario):
         return f"Dados do paciente {paciente.nome} atualizados pelo secretário(a) {self.nome}."
     
 
-    
+# Perfil conceitual de paciente para consulta e gestão de dados pessoais/exames
 class Paciente(Usuario): 
     def __init__(self, id_usuario: int, login: str, senha: str, tipo_perfil: str, nome: str, idade: int, data_nascimento: str, celular: str, email: str, cpf: str):
         super().__init__(id_usuario, login, senha, tipo_perfil)
@@ -190,7 +193,7 @@ class Paciente(Usuario):
         return []
 
 
-
+# Perfil conceitual de administrador para gestão de usuários e perfis
 class Administrador(Usuario):
     def __init__(self, id_usuario: int, login: str, senha: str, tipo_perfil: str, nome: str):
         super().__init__(id_usuario, login, senha, tipo_perfil)
@@ -220,7 +223,7 @@ class Administrador(Usuario):
         return[]
 
 
-
+# Perfil conceitual de médico para histórico, envio de exame e emissão de laudo
 class Medico(Usuario):
     def __init__(self, id_usuario: int, login: str, senha: str, tipo_perfil: str, nome: str, crm: str):
         super().__init__(id_usuario, login, senha, tipo_perfil)
@@ -246,6 +249,7 @@ class Medico(Usuario):
         return laudo_gerado
 
 
+# Entidade conceitual de exame e manipulação de arquivo de imagem
 class Exame():
     def __init__(self, ID_EXAME: int, Arquivo_Imagem, paciente, medico):
         self.ID_EXAME = ID_EXAME
@@ -262,6 +266,8 @@ class Exame():
         print(f"A recuperar o ficheiro do exame ID {self.id_exame} enviado pelo Dr(a). {self.medico.nome}")
         return self.arquivo_imagem
 
+
+# Entidade conceitual de laudo com assinatura, integridade e geração de PDF
 class Laudo():
     def __init__(self, ID_Laudo: int, Conteudo_Laudo: str, exame):
         self.ID_Laudo = ID_Laudo
@@ -280,4 +286,3 @@ class Laudo():
     
     def gerar_pdf(self) -> str:
         return f"laudo_{self.id_laudo}.pdf"
-

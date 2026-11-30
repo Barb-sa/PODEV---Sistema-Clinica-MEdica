@@ -1,3 +1,4 @@
+# Configurações centrais do projeto Django: apps instalados, middlewares, templates, banco de dados, arquivos estáticos e rotas de login.
 """
 Django settings for config project.
 
@@ -12,24 +13,23 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# Caminho raiz do projeto para montar caminhos relativos com segurança
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
+# Chave criptográfica interna do Django (manter privada em produção)
 SECRET_KEY = 'django-insecure-_)y*9^_3bzcw3mx0v^-*!ax)d15f^f=44qsp%n3spm$w7m4go@'
 
-# SECURITY WARNING: don't run with debug turned on in production!
+# Modo de depuração ativo em desenvolvimento (exibe detalhes de erro)
 DEBUG = True
 
 ALLOWED_HOSTS = []
 
 
-# Application definition
-
+# Apps nativos do Django e o app 'clinica' do sistema
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'clinica',
 ]
 
+# Camadas intermediárias que processam requisições e respostas (sessão, CSRF, autenticação, etc.)
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -50,8 +51,10 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+# Arquivo principal de rotas de URL
 ROOT_URLCONF = 'config.urls'
 
+# Onde o Django procura os templates HTML (inclui a pasta 'frontend' do projeto)
 TEMPLATES = [
     {   
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -67,10 +70,11 @@ TEMPLATES = [
     },
 ]
 
+# Ponto de entrada WSGI do servidor web
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-# Database
+# Banco de dados padrão (SQLite local em db.sqlite3)
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
@@ -81,7 +85,7 @@ DATABASES = {
 }
 
 
-# Password validation
+# Regras de validação de senha na criação/alteração de usuários
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -100,7 +104,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# Internationalization
+# Idioma e fuso horário do projeto
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
@@ -112,7 +116,7 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
+# Arquivos estáticos (CSS, JS e imagens servidos em /static/ a partir de 'frontend')
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
@@ -121,7 +125,7 @@ STATICFILES_DIRS = [
 ]
 
 
-# Email
+# Configuração de e-mail e rotas padrão de autenticação/redirecionamento
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
