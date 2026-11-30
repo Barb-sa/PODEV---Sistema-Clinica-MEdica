@@ -29,8 +29,14 @@ const TIPOS_ACEITOS = {
   "video/webm": "video",
 };
 
-const perfil = sessionStorage.getItem("perfil");
-const pacienteId = Number(new URLSearchParams(location.search).get("id"));
+const mainEl = document.getElementById("conteudo");
+const isMedicoDjango = mainEl?.dataset.isMedico === "true";
+const pacienteIdDjango = Number(mainEl?.dataset.pacienteId) || 0;
+const pacienteNomeDjango = mainEl?.dataset.pacienteNome?.trim() || "";
+
+const perfil = isMedicoDjango ? "MEDICO" : sessionStorage.getItem("perfil");
+const pacienteId =
+  pacienteIdDjango || Number(new URLSearchParams(location.search).get("id")) || 0;
 
 // ---------------------------------------------------------------
 // DADOS DE EXEMPLO (troque pela API quando ela existir)
@@ -228,12 +234,23 @@ function preparar(paciente) {
 async function iniciar() {
   montarSidebar();
 
-  if (!PERFIS_PERMITIDOS.includes(perfil)) {
+  const idDaUrl = Number(location.pathname.match(/\/pacientes\/(\d+)\//)?.[1]) || pacienteId;
+  const nomeNoHtml = $("paciente-nome")?.textContent?.trim();
+  const nomeValido = nomeNoHtml && !nomeNoHtml.includes("{{") ? nomeNoHtml : "";
+
+  const perfilEfetivo = idDaUrl && nomeValido ? "MEDICO" : perfil;
+  if (!PERFIS_PERMITIDOS.includes(perfilEfetivo)) {
     bloquear("Você não tem permissão para inserir exames.");
     return;
   }
 
-  const paciente = pacienteId ? await carregarPaciente(pacienteId) : null;
+  let paciente = null;
+  if (idDaUrl && nomeValido) {
+    paciente = { id: idDaUrl, nome: nomeValido };
+  } else if (idDaUrl) {
+    paciente = await carregarPaciente(idDaUrl);
+  }
+
   if (!paciente) {
     bloquear("Paciente não encontrado.");
     return;

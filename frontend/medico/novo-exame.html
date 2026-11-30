@@ -13,7 +13,13 @@
   <div class="app">
     <aside class="sidebar" id="sidebar" data-ativo="paciente"></aside>
 
-    <main class="main novo-exame" id="conteudo">
+    <main
+      class="main novo-exame"
+      id="conteudo"
+      data-paciente-id="{{ paciente.id }}"
+      data-paciente-nome="{{ paciente.nome }}"
+      data-is-medico="{{ is_medico|yesno:'true,false' }}"
+    >
       <header class="novo-exame__topo">
         <p class="badge" id="paciente-nome">{{ paciente.nome }}</p>
         <h1 class="novo-exame__titulo">Novo Exame</h1>
