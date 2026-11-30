@@ -42,9 +42,11 @@ export function montarSidebar() {
   const alvo = document.querySelector("#sidebar");
   if (!alvo) return;
 
-  const perfil = alvo.dataset.perfil
-  || sessionStorage.getItem("perfil")?.toLowerCase()
-  || "secretario";   // TEMPORÁRIO: só para ver o menu sem login
+  const perfil = (
+    alvo.dataset.perfil
+    || sessionStorage.getItem("perfil")
+    || "secretario"
+  ).toLowerCase();
   const ativo = alvo.dataset.ativo;
 
   const links = (MENUS[perfil] || [])
@@ -56,19 +58,17 @@ export function montarSidebar() {
 
   // só texto fixo vai no innerHTML
   alvo.innerHTML = `
-    <img class="sidebar__logo" src="../assets/logo_escura.png" alt="CB Clinical Ultrassonografia" />
+    <img class="sidebar__logo" src="/static/assets/logo_escura.png" alt="CB Clinical Ultrassonografia" />
     <nav class="nav" aria-label="Menu principal">${links}</nav>
     <div class="sidebar__user">
       <p class="sidebar__name"></p>
       <p class="sidebar__email"></p>
     </div>`;
 
-  // nome e e-mail vêm do login, então entram como texto puro
+  // nome e e-mail vêm do login ou do template, então entram como texto puro
   const padrao = PADRAO[perfil] || {};
   alvo.querySelector(".sidebar__name").textContent =
-    sessionStorage.getItem("nome") || padrao.nome || "";
+    alvo.dataset.nome || sessionStorage.getItem("nome") || padrao.nome || "";
   alvo.querySelector(".sidebar__email").textContent =
-    sessionStorage.getItem("email") || padrao.email || "";
-
-  
+    alvo.dataset.email || sessionStorage.getItem("email") || padrao.email || "";
 }

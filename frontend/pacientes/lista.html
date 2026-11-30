@@ -11,8 +11,14 @@
 </head>
 <body>
   <div class="app">
-    <aside class="sidebar" id="sidebar" data-ativo="paciente"></aside>
-
+     <aside
+       class="sidebar"
+       id="sidebar"
+       data-ativo="paciente"
+       data-perfil="{% if is_medico %}medico{% elif is_secretario %}secretario{% elif is_paciente %}paciente{% endif %}"
+       data-nome="{{ request.user.get_full_name|default:'Secretária' }}"
+       data-email="{{ request.user.email|default:request.user.username }}"
+     ></aside>
     <main class="main pacientes">
       <h1 class="sr-only" style="position:absolute;left:-9999px">Pacientes</h1>
 
