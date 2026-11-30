@@ -5,6 +5,8 @@ from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors 
+from datetime import date
+
 
 def gerar_laudos_pdf(exame): 
     
@@ -58,11 +60,12 @@ def gerar_laudos_pdf(exame):
     medico = exame.medico
     convenio_texto = exame.convenio if exame.convenio else "PARTICULAR"
     nome_medico_solicitante = medico.nome if medico and hasattr(medico, 'nome') else "Não informado"
+    idade_exibicao = f"{paciente.idade} anos" if paciente.idade is not None else "-"
 
     dados_cabecalho = [
          [Paragraph(f"<b>Paciente:</b> {paciente.nome}", estilo_texto), 
          Paragraph(f"<b>Protocolo:</b> {exame.id}", estilo_texto)],
-        [Paragraph(f"<b>Idade:</b> {paciente.idade} anos", estilo_texto), 
+        [Paragraph(f"<b>Idade:</b> {idade_exibicao}", estilo_texto), 
          Paragraph(f"<b>Realizado em:</b> {exame.data_exame.strftime('%d/%m/%Y')}", estilo_texto)],
         [Paragraph(f"<b>Convênio:</b> {convenio_texto}", estilo_texto), 
          Paragraph(f"<b>Solicitante:</b> Dr(a). {nome_medico_solicitante}", estilo_texto)]

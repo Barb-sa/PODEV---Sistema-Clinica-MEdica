@@ -12,8 +12,14 @@
 </head>
 <body>
   <div class="app">
-    <aside class="sidebar" id="sidebar" data-ativo="{% if is_paciente %}perfil{% else %}paciente{% endif %}"></aside>
-
+    <aside
+  class="sidebar"
+  id="sidebar"
+  data-ativo="{% if is_paciente %}perfil{% else %}paciente{% endif %}"
+  data-perfil="{% if is_paciente %}paciente{% elif is_medico %}medico{% elif is_secretario %}secretario{% endif %}"
+  data-nome="{% if is_paciente %}{{ paciente.nome }}{% else %}{{ request.user.get_full_name|default:'Secretária' }}{% endif %}"
+  data-email="{% if is_paciente %}{{ paciente.email }}{% else %}{{ request.user.email|default:request.user.username }}{% endif %}"
+></aside>
     <main class="main detalhe" id="detalhe">
       <header class="detalhe__topo">
         <div class="detalhe__info">
@@ -25,7 +31,7 @@
               &nbsp;&nbsp;&nbsp;&nbsp;<strong>CPF:</strong> {{ paciente.cpf }}
             {% endif %}
           </p>
-          <p><strong>Celular :</strong> {{ paciente.telefone }}</p>
+          <p><strong>Celular :</strong> {{ paciente.telefone|default:paciente.celular|default:"-" }}</p>
           <p><strong>E-Mail :</strong> {{ paciente.email }}</p>
         </div>
 
@@ -36,48 +42,55 @@
         {% endif %}
       </header>
 
-      <section class="detalhe__tabela-card">
-        <table class="exames-table">
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Exame</th>
-              {% if not is_medico %}
-                <th>Médico Responsável</th>
-              {% endif %}
-              {% if not is_secretario %}
-                <th>Laudo</th>
-              {% endif %}
-            </tr>
-          </thead>
-          <tbody>
-            {% for exame in exames %}
+      {% if not is_secretario %}
+        <section class="detalhe__tabela-card">
+          <table class="exames-table">
+            <thead>
               <tr>
-               <td>{{ exame.data_exame|date:"d/m/Y" }}</td>
-                <td>{{ exame.tipo_exame }}</td>
-                
+                <th>Data</th>
+                <th>Exame</th>
                 {% if not is_medico %}
-                  <td>{{ exame.medico.nome }}</td>
+                  <th>Médico Responsável</th>
                 {% endif %}
+                <th>Arquivo</th>
+                <th>Laudo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for exame in exames %}
+                <tr>
+                  <td>{{ exame.data_exame|date:"d/m/Y" }}</td>
+                  <td>{{ exame.tipo_exame }}</td>
 
-                {% if not is_secretario %}
+                  {% if not is_medico %}
+                    <td>{{ exame.medico.nome }}</td>
+                  {% endif %}
+
                   <td>
                     {% if exame.arquivo %}
-                      <a href="{{ exame.arquivo.url }}" target="_blank" class="link-laudo">Clique Aqui</a>
+                      <a href="{{ exame.arquivo.url }}" target="_blank" class="link-laudo">Ver arquivo</a>
+                    {% else %}
+                      <span>Sem arquivo</span>
+                    {% endif %}
+                  </td>
+
+                  <td>
+                    {% if exame.pdf_laudo %}
+                      <a href="{{ exame.pdf_laudo.url }}" target="_blank" class="link-laudo">Clique Aqui</a>
                     {% else %}
                       <span>Pendente</span>
                     {% endif %}
                   </td>
-                {% endif %}
-              </tr>
-            {% empty %}
-              <tr>
-                <td colspan="4" class="vazio">Nenhum exame registrado para este paciente.</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </section>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="vazio">Nenhum exame registrado para este paciente.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </section>
+      {% endif %}
     </main>
   </div>
 

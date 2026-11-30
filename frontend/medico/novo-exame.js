@@ -189,45 +189,31 @@ function preparar(paciente) {
   );
 
   // ----- envio -----
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+ form.addEventListener("submit", (e) => {
     $("erro-tipo").textContent = "";
     $("erro-arquivos").replaceChildren();
     $("erro-envio").textContent = "";
 
     if (!EXAMES.includes(select.value)) {
+      e.preventDefault();
       $("erro-tipo").textContent = "Escolha o tipo de exame.";
       select.focus();
       return;
     }
     if (!arquivos.length) {
+      e.preventDefault();
       mostrarErrosArquivos(["Anexe pelo menos um arquivo."]);
       entrada.focus();
       return;
     }
 
-    const dados = new FormData();
-    dados.append("paciente", String(paciente.id));
-    dados.append("tipo_exame", select.value);
-    dados.append("observacoes", $("observacoes").value.trim());
-    arquivos.forEach((f) => dados.append("arquivos", f));
+    const dt = new DataTransfer();
+    arquivos.forEach((f) => dt.items.add(f));
+    entrada.files = dt.files;
 
     const botao = $("enviar");
     botao.disabled = true;
     botao.textContent = "Enviando...";
-    try {
-      await enviarExame(dados);
-      form.hidden = true;
-      $("link-voltar").href = `../pacientes/detalhe.html?id=${encodeURIComponent(paciente.id)}`;
-      $("link-outro").href = `novo-exame.html?id=${encodeURIComponent(paciente.id)}`;
-      $("sucesso").hidden = false;
-      $("sucesso").focus();
-    } catch {
-      $("erro-envio").textContent = "Não foi possível enviar o exame. Tente novamente.";
-    } finally {
-      botao.disabled = false;
-      botao.textContent = "Enviar informações";
-    }
   });
 }
 
