@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Medico, Secretaria, Paciente, Exame
+from django.utils import timezone
 
 
 @login_required
@@ -79,7 +80,8 @@ def detalhe_paciente(request, paciente_id):
         medico = get_object_or_404(Medico, usuario=request.user)
         exames = Exame.objects.filter(paciente=paciente, medico=medico).order_by('-data_exame')
     else:
-        exames = Exame.objects.filter(paciente=paciente).order_by('-data_exame')
+        # Secretária não deve visualizar exames nem arquivos do paciente
+        exames = Exame.objects.none()
 
     return render(request, 'pacientes/detalhe.html', {
         'paciente': paciente,
@@ -88,7 +90,6 @@ def detalhe_paciente(request, paciente_id):
         'is_secretario': is_secretario,
         'is_paciente': False,
     })
-
 
 @login_required
 def cadastrar_paciente(request):
@@ -131,7 +132,8 @@ def novo_exame(request, paciente_id):
             paciente=paciente,
             medico=medico,
             tipo_exame=tipo_exame,
-            observacoes=observacoes,
+            data_exame=timezone.localdate(),
+            texto_laudo=observacoes or None,
             arquivo=arquivo,
         )
         return redirect('detalhe_paciente', paciente_id=paciente.id)
