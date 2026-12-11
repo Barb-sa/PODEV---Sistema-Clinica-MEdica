@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CB Clinical | Verificação de Laudo</title>
+  <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+  <style>
+    .verificacao-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+    }
+
+    .verificacao-card {
+      width: min(100%, 660px);
+      background: var(--side);
+      border-radius: 28px;
+      padding: 2.2rem 2.4rem;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .verificacao-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .verificacao-logo {
+      height: 44px;
+      width: auto;
+      display: block;
+    }
+
+    .verificacao-titulo {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 1rem;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 1.4rem;
+      color: #fff;
+    }
+
+    .status-badge--ok {
+      background: var(--dark);
+    }
+
+    .status-badge--erro {
+      background: #9b1c1c;
+    }
+
+    .verificacao-lista {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      background: #fff;
+      border-radius: 18px;
+      padding: 1.35rem 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    .verificacao-msg {
+      background: #fff;
+      border-radius: 18px;
+      padding: 1.25rem 1.5rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .verificacao-acoes {
+      margin-top: 1.6rem;
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .verificacao-link {
+      display: inline-flex;
+      align-items: center;
+      height: 46px;
+      padding: 0 1.4rem;
+      border-radius: 999px;
+      background: var(--dark);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .verificacao-link:hover {
+      background: #17302d;
+    }
+
+    .verificacao-link--secundario {
+      background: transparent;
+      color: var(--dark);
+      border: 1.5px solid var(--dark);
+    }
+
+    .verificacao-link--secundario:hover {
+      background: rgba(31, 61, 58, 0.1);
+    }
+
+    @media (max-width: 600px) {
+      .verificacao-card {
+        padding: 1.5rem;
+        border-radius: 22px;
+      }
+
+      .verificacao-titulo {
+        font-size: 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="verificacao-wrap">
+    <section class="verificacao-card" aria-label="Autenticidade do laudo médico">
+      <div class="verificacao-topo">
+        <img
+          class="verificacao-logo"
+          src="{% static 'assets/logo_escura.png' %}"
+          alt="CB Clinical Ultrassonografia"
+        />
+      </div>
+
+      <h1 class="verificacao-titulo">Autenticidade do Laudo Médico</h1>
+
+      {% if encontrado and valido %}
+        <span class="status-badge status-badge--ok">Assinatura Digital Válida</span>
+
+        <ul class="verificacao-lista">
+          <li><strong>Código de autenticação:</strong> {{ exame.assinatura_codigo }}</li>
+          <li><strong>Paciente (iniciais):</strong> {{ iniciais }}</li>
+          <li><strong>Tipo de exame:</strong> {{ exame.tipo_exame }}</li>
+          <li><strong>Data do exame:</strong> {{ exame.data_exame|date:"d/m/Y" }}</li>
+          {% if exame.medico %}
+            <li><strong>Médico responsável:</strong> Dr(a). {{ exame.medico.nome }} (CRM: {{ exame.medico.crm }})</li>
+          {% endif %}
+          {% if exame.assinado_em %}
+            <li><strong>Assinado em:</strong> {{ exame.assinado_em|date:"d/m/Y \à\s H:i" }}</li>
+          {% endif %}
+        </ul>
+
+        <div class="verificacao-acoes">
+          {% if exame.pdf_laudo %}
+            <a
+              class="verificacao-link"
+              href="{{ exame.pdf_laudo.url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrir PDF do Laudo
+            </a>
+          {% endif %}
+          <a class="verificacao-link verificacao-link--secundario" href="{% url 'login' %}">
+            Ir para o Login
+          </a>
+        </div>
+
+      {% elif encontrado %}
+        <span class="status-badge status-badge--erro">Assinatura Inválida ou Alterada</span>
+        <div class="verificacao-msg">
+          O código <strong>{{ exame.assinatura_codigo }}</strong> foi encontrado, mas os dados do exame não conferem com a assinatura digital original.
+        </div>
+        <div class="verificacao-acoes">
+          <a class="verificacao-link verificacao-link--secundario" href="{% url 'login' %}">
+            Ir para o Login
+          </a>
+        </div>
+
+      {% else %}
+        <span class="status-badge status-badge--erro">Código Não Encontrado</span>
+        <div class="verificacao-msg">
+          Não foi encontrado nenhum laudo assinado com o código informado.
+        </div>
+        <div class="verificacao-acoes">
+          <a class="verificacao-link verificacao-link--secundario" href="{% url 'login' %}">
+            Ir para o Login
+          </a>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CB Clinical | {{ paciente.nome }}</title>
+  <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/sidebar.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/secretario_paciente.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/detalhe.css' %}" />
+  <script type="module" src="{% static 'js/detalhe.js' %}"></script>
+</head>
+<body>
+  <div class="app">
+    <aside
+      id="sidebar"
+      class="sidebar"
+      data-perfil="{{ perfil_menu }}"
+      data-nome="{{ usuario_nome }}"
+      data-email="{{ usuario_email }}"
+      data-ativo="paciente"
+    ></aside>
+
+    <main id="detalhe" class="detalhe{% if not is_medico %} detalhe--sem-busca{% endif %}">
+      {% if is_medico %}
+        <form class="search" role="search" method="get" action="{% url 'listar_pacientes' %}">
+          <input type="search" name="q" placeholder="Buscar paciente" autocomplete="off" aria-label="Buscar paciente" />
+          <button type="submit" class="icon-btn" aria-label="Buscar">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="14" cy="14" r="9" />
+              <line x1="21" y1="21" x2="28" y2="28" />
+            </svg>
+          </button>
+        </form>
+      {% endif %}
+
+      <header class="detalhe__cab">
+        <h1 class="detalhe__nome">{{ paciente.nome }}</h1>
+        <ul class="detalhe__info">
+          <li class="detalhe__linha">
+            <span>Idade: {{ paciente.idade }}</span>
+            <span>CPF: {{ paciente.cpf }}</span>
+          </li>
+          <li>Celular : {{ paciente.celular }}</li>
+          <li>E-Mail : {{ paciente.email }}</li>
+        </ul>
+      </header>
+
+      {% if is_medico %}
+        <div class="detalhe__acoes">
+          <a class="btn-pilula" href="{% url 'novo_exame' paciente.id %}">Inserir Novo Exame</a>
+        </div>
+      {% endif %}
+
+      <section class="exames" aria-label="Exames do paciente">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Data</th>
+              <th scope="col">Exame</th>
+              {% if is_paciente %}
+                <th scope="col">Médico Responsável</th>
+              {% endif %}
+              <th scope="col">Laudo</th>
+              <th scope="col">Autenticidade</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exame in exames %}
+              <tr>
+                <td><time>{{ exame.data_exame|date:"d/m/Y" }}</time></td>
+                <td>{{ exame.tipo_exame }}</td>
+                {% if is_paciente %}
+                  <td>{% if exame.medico %}Dr(a). {{ exame.medico.nome }}{% else %}-{% endif %}</td>
+                {% endif %}
+                <td>
+                  {% if exame.pdf_laudo %}
+                    <a class="laudo" href="{{ exame.pdf_laudo.url }}" target="_blank" rel="noopener noreferrer">Abrir PDF</a>
+                  {% elif exame.arquivo %}
+                    <a class="laudo" href="{{ exame.arquivo.url }}" target="_blank" rel="noopener noreferrer">Ver Arquivo</a>
+                  {% else %}
+                    <span class="laudo laudo--pendente">Pendente</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if exame.assinatura_codigo %}
+                    <a class="laudo" href="{% url 'verificar_laudo' exame.assinatura_codigo %}" target="_blank" rel="noopener noreferrer">
+                      {{ exame.assinatura_codigo }}
+                    </a>
+                  {% else %}
+                    <span class="laudo laudo--pendente">-</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td class="exames__vazio" colspan="{% if is_paciente %}5{% else %}4{% endif %}">
+                  Nenhum exame cadastrado.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
